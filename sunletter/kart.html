@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#14141c">
+<title>Sunletter</title>
+<meta property="og:title" content="☀️ Sunletter"><meta property="og:description" content="A card for you. Senin için bir kart."><meta property="og:image" content="https://melihozkas.github.io/sunletter/icon.png">
+<link rel="icon" href="icon.png">
+<!-- Kartın bütün içeriği adresin # bölümündedir; sunucuya gitmez, hiçbir yere kaydedilmez. Bağlantıyı lib/studio/gift_sheet.dart üretir. -->
+<style>
+@font-face{font-family:Alegreya;src:url(kart/alegreya.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Amiri;src:url(kart/amiri.woff2) format("woff2");font-display:swap;unicode-range:U+600-6FF}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#14141c;color:#fff;font:500 18px/1.4 Amiri,Alegreya,Georgia,serif;overflow:hidden}
+[hidden]{display:none!important}
+.sahne{position:fixed;inset:-6%;background-size:cover;background-position:50% 60%}
+#kapali{filter:blur(22px) brightness(.5) saturate(1.1)}
+#acik{clip-path:circle(0 at 50% var(--y,44%));transition:clip-path 1.8s cubic-bezier(.3,.05,.2,1)}
+#acik::after{content:"";position:absolute;inset:0;background:linear-gradient(#0a0d1699,#0a0d1680 45%,#0a0d1626)}
+.acildi #acik{clip-path:circle(150vmax at 50% var(--y,44%))}
+main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:max(28px,env(safe-area-inset-top)) 26px calc(92px + env(safe-area-inset-bottom));overflow:auto}
+#zarf{display:flex;flex-direction:column;align-items:center;transition:opacity .5s}
+.acildi #zarf{opacity:0;pointer-events:none;position:absolute}
+h1{font-size:clamp(30px,8.4vw,44px);font-weight:500;line-height:1.12;text-wrap:balance}
+#kisi{margin-top:10px;font-size:19px}
+#gunes{appearance:none;border:0;background:none;padding:0;margin:38px 0 30px;width:172px;height:172px;border-radius:50%;position:relative;color:inherit;font:inherit}
+#gunes svg{width:100%;height:100%;display:block;overflow:visible}
+#cubuk{transition:stroke-dashoffset 1s linear}
+#gunes i{position:absolute;inset:24px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#ffe9a8,#f0a83c 62%,#c9742a);opacity:.42;transition:opacity 1s,box-shadow 1s}
+.hazir #gunes{cursor:pointer}
+.hazir #gunes i{opacity:1;box-shadow:0 0 60px 14px #ffb95a99;animation:nefes 3.2s ease-in-out infinite}
+#gunes:focus-visible{outline:3px solid #fff;outline-offset:8px}
+@keyframes nefes{50%{transform:scale(1.045)}}
+#ne{font-size:21px}
+#sayac{display:flex;gap:20px;margin-top:16px;direction:ltr}
+#sayac div{min-width:52px}#sayac b{display:block;font-size:32px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums lining-nums}#sayac span{font-size:15px}
+#kart{opacity:0;transition:opacity 1.1s .8s;max-width:640px}
+.acildi #kart{opacity:1}
+#soz{font-size:clamp(30px,8.8vw,52px);line-height:1.18;text-wrap:balance;text-shadow:0 2px 18px #0009;overflow-wrap:anywhere}
+#imza{margin-top:24px;font-size:21px;text-shadow:0 1px 12px #000b}
+footer{position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));text-align:center}
+footer a{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:8px 20px 8px 9px;border-radius:26px;background:#14141c99;color:#fff;text-decoration:none;font-size:17px}
+[dir=rtl] footer a{padding:8px 9px 8px 20px}
+footer img{width:32px;height:32px;border-radius:9px}
+.acildi .canli{animation:yaklas 40s ease-in-out infinite alternate}
+@keyframes yaklas{to{transform:scale(1.07)}}
+@media(max-height:620px){#gunes{width:120px;height:120px;margin:20px 0 16px}#gunes i{inset:17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+</style></head>
+<body>
+<div class="sahne" id="kapali"></div><div class="sahne canli" id="acik"></div>
+<main>
+<div id="zarf"><h1 id="baslik"></h1><p id="kisi"></p>
+<button id="gunes" disabled><svg viewBox="0 0 172 172" aria-hidden="true"><circle cx="86" cy="86" r="82" fill="none" stroke="#ffffff40" stroke-width="3"/><circle id="cubuk" cx="86" cy="86" r="82" fill="none" stroke="#ffd27a" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 86 86)"/></svg><i></i></button>
+<p id="ne"></p><div id="sayac" role="timer"></div></div>
+<div id="kart" aria-live="polite" hidden><p id="soz" dir="auto"></p><p id="imza" dir="auto"></p></div>
+</main>
+<footer><a href="./"><img src="icon.png" alt=""><span id="sende"></span></a></footer>
+<script>
+const M={
+tr:['Senin için bir kart var','Kime','Kimden','Açılacağı gün','Kartın hazır. Açmak için güneşe dokun.','gün','saat','dakika','saniye','Sunletter ile sen de hazırla','Bu bağlantı eksik görünüyor. Gönderenden yeniden iste.'],
+en:['There’s a card for you','To','From','Opens on','Your card is ready. Tap the sun to open it.','days','hours','minutes','seconds','Make one with Sunletter','This link looks incomplete. Ask the sender for a new one.'],
+es:['Hay una tarjeta para ti','Para','De','Se abre el','Tu tarjeta está lista. Toca el sol para abrirla.','días','horas','minutos','segundos','Crea la tuya con Sunletter','Este enlace parece incompleto. Pide que te lo envíen de nuevo.'],
+pt:['Há um cartão para você','Para','De','Abre em','Seu cartão está pronto. Toque no sol para abrir.','dias','horas','minutos','segundos','Faça o seu com o Sunletter','Este link parece incompleto. Peça um novo a quem enviou.'],
+fr:['Une carte t’attend','Pour','De','S’ouvre le','Ta carte est prête. Touche le soleil pour l’ouvrir.','jours','heures','minutes','secondes','Crée la tienne avec Sunletter','Ce lien semble incomplet. Demande-le à nouveau.'],
+de:['Hier wartet eine Karte auf dich','Für','Von','Öffnet sich am','Deine Karte ist bereit. Tippe auf die Sonne.','Tage','Stunden','Minuten','Sekunden','Mach deine eigene mit Sunletter','Dieser Link ist unvollständig. Bitte lass ihn dir noch einmal schicken.'],
+it:['C’è un biglietto per te','Per','Da','Si apre il','Il tuo biglietto è pronto. Tocca il sole per aprirlo.','giorni','ore','minuti','secondi','Crea il tuo con Sunletter','Questo link sembra incompleto. Chiedi di rimandartelo.'],
+ru:['Для вас есть открытка','Кому','От кого','Откроется','Открытка готова. Коснитесь солнца, чтобы открыть.','дн.','ч.','мин.','сек.','Создать свою в Sunletter','Ссылка неполная. Попросите прислать её ещё раз.'],
+id:['Ada kartu untukmu','Untuk','Dari','Dibuka pada','Kartumu siap. Ketuk matahari untuk membukanya.','hari','jam','menit','detik','Buat kartumu dengan Sunletter','Tautan ini tampak tidak lengkap. Minta dikirim ulang.'],
+ar:['هناك بطاقة لك','إلى','من','تُفتح في','بطاقتك جاهزة. المس الشمس لفتحها.','يوم','ساعة','دقيقة','ثانية','أنشئ بطاقتك مع Sunletter','يبدو الرابط ناقصًا. اطلب إرساله من جديد.']};
+const S='bogaz bulut cayir deniz gol kapadokya kiraz kis koy kuzey lavanta mermer orman papatya samanyolu selale somine sonbahar sualti yagmur'.split(' ');
+const $=i=>document.getElementById(i),kok=document.documentElement;
+function oku(){try{
+  const b=atob(location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/')),k=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
+  const gun=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s);return m?new Date(+m[1],m[2]-1,+m[3]):null};
+  k.gun=gun(k.d);k.ilk=gun(k.c);
+  return typeof k.t==='string'&&k.t.trim()&&k.gun?k:null}catch(e){return null}}
+const yaz=(i,s)=>$(i).textContent=String(s).slice(0,400);
+let k,m,zaman;
+function basla(){
+  clearInterval(zaman);document.body.className='';$('kart').hidden=true;$('gunes').hidden=false;$('gunes').disabled=true;$('sayac').hidden=false;yaz('kisi','');yaz('ne','');
+  k=oku();
+  const dil=k&&M[k.l]?k.l:(M[(navigator.language||'en').slice(0,2)]?navigator.language.slice(0,2):'en');
+  m=M[dil];kok.lang=dil;kok.dir=dil==='ar'?'rtl':'ltr';yaz('sende',m[9]);
+  const sahne=`url(kart/${k&&S.includes(k.s)?k.s:'deniz'}.webp)`;$('kapali').style.backgroundImage=$('acik').style.backgroundImage=sahne;
+  if(!k){yaz('baslik',m[10]);$('gunes').hidden=true;$('sayac').hidden=true;return}
+  yaz('baslik',m[0]);
+  yaz('kisi',[k.a&&`${m[1]}: ${k.a}`,k.b&&`${m[2]}: ${k.b}`].filter(Boolean).join('    '));$('kisi').style.whiteSpace='pre-wrap';
+  yaz('ne',`${m[3]}: ${new Intl.DateTimeFormat(dil,{dateStyle:'long'}).format(k.gun)}`);
+  $('sayac').replaceChildren(...[5,6,7,8].map(i=>{const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');s.textContent=m[i];d.append(b,s);return d}));
+  if(!don())zaman=setInterval(()=>don()&&clearInterval(zaman),1000)}
+function don(){
+  const kalan=k.gun-Date.now(),ilk=k.ilk&&k.ilk<k.gun?k.ilk:k.gun-864e5;
+  $('cubuk').style.strokeDashoffset=100-Math.max(2,Math.min(100,(Date.now()-ilk)/(k.gun-ilk)*100));
+  if(kalan>0){const s=Math.floor(kalan/1000),v=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];
+    [...$('sayac').children].forEach((d,i)=>d.firstChild.textContent=v[i]);return false}
+  document.body.classList.add('hazir');$('sayac').hidden=true;yaz('ne',m[4]);$('gunes').disabled=false;$('gunes').setAttribute('aria-label',m[4]);return true}
+$('gunes').onclick=()=>{
+  const r=$('gunes').getBoundingClientRect();$('acik').style.setProperty('--y',`${r.top+r.height/2+innerHeight*.06}px`);
+  yaz('soz',k.t);yaz('imza',k.b||'');$('kart').hidden=false;$('acik').getBoundingClientRect();document.body.classList.add('acildi')};
+addEventListener('hashchange',basla);basla();
+</script></body></html>
