@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kickoria: maç daveti</title>
+<link rel="icon" href="../icon.png">
+<link rel="stylesheet" href="../style.css">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Kickoria">
+<meta property="og:description" content="Arkadaşın seni maça çağırıyor! / Your friend is calling you to a match!">
+</head>
+<body>
+<main>
+<a class="top" href="../"><img src="../icon.png" alt="">Kickoria</a>
+<h1 id="t">Arkadaşın seni maça çağırıyor!</h1>
+<p id="k" class="soft">Oda kodu</p>
+<div class="code" id="c">----</div>
+<p id="h">Oyun açılmadıysa OYUNU AÇ’a dokun. Yüklü değilse önce indir, sonra ODAYA GİR’e dokunup kodu yaz.</p>
+<p><a class="btn" id="o" href="#">OYUNU AÇ</a></p>
+<p><a class="btn" id="ios" href="https://apps.apple.com/app/id6852452828">App Store</a><a class="btn" id="and" href="https://play.google.com/store/apps/details?id=com.primemelih.kickoria">Google Play</a></p>
+<script>
+const code = (new URLSearchParams(location.search).get('k') || '').toUpperCase();
+if (/^\d{4}$/.test(code)) {
+  document.getElementById('c').textContent = code;
+  document.getElementById('o').href = 'kickoria://davet?k=' + code;
+} else for (const i of ['c', 'k', 'h', 'o']) document.getElementById(i).remove();
+if (!(navigator.language || '').startsWith('tr')) {
+  document.documentElement.lang = 'en';
+  const say = {t: 'Your friend is calling you to a match!', k: 'Room code', h: 'If the game did not open, tap OPEN GAME. If it is not installed, download it first, then tap JOIN ROOM and type the code.', o: 'OPEN GAME'};
+  for (const i in say) { const e = document.getElementById(i); if (e) e.textContent = say[i]; }
+}
+const u = navigator.userAgent;
+if (/iPhone|iPad/.test(u)) document.getElementById('and').remove();
+else if (/Android/.test(u)) document.getElementById('ios').remove();
+</script>
+</main>
+</body>
+</html>

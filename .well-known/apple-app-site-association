@@ -1,0 +1,16 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "C9TY8FV53Q.com.primemelih.kickoria"
+        ],
+        "components": [
+          {
+            "/": "/kickoria/davet/*"
+          }
+        ]
+      }
+    ]
+  }
+}
